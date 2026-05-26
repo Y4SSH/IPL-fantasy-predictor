@@ -1,0 +1,29 @@
+# Python cache/build
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local artifacts and generated outputs
+artifacts/
+mlruns/
+eval_reports/
+prediction_logs.csv
+alerts.log
+data_processed/
+
+# Large local datasets / generated tables
+data_raw/
+csv data/
+all_matches.csv
+all_117_overs.csv
+engineered_features_master.csv
+historical_fantasy_performances.csv
+player_features_snapshot.csv
+venue_surface_lookup.csv
+calibration.json

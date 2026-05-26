@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    ports:
+      - '8501:8501'
+    volumes:
+      - .:/app
+  mlflow:
+    image: mlfloworg/mlflow:2.5.0
+    command: mlflow server --backend-store-uri /mlflow/mlruns --default-artifact-root /mlflow/artifacts --host 0.0.0.0 --port 5000
+    ports:
+      - '5000:5000'
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+      - ./mlartifacts:/mlflow/artifacts

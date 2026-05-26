@@ -1,0 +1,36 @@
+name: Scheduled Retrain
+
+on:
+  schedule:
+    - cron: '0 3 * * SUN'  # weekly on Sundays at 03:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run retrain pipeline
+        run: |
+          python retrain_pipeline.py
+      - name: Upload retrain report
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrain-report
+          path: retrain_report.json
+      - name: Send Slack alert (if configured)
+        if: ${{ secrets.SLACK_WEBHOOK != '' }}
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+        run: |
+          echo "Posting retrain report to Slack..."
+          MSG=$(jq -c . retrain_report.json)
+          curl -s -X POST -H 'Content-type: application/json' --data "{\"text\": \"Retrain completed: $MSG\"}" "$SLACK_WEBHOOK"
